@@ -1,0 +1,18 @@
+name: Create image and push
+
+on:
+  push:
+
+jobs:
+  run-ls:
+    runs-on: self-hosted   # this makes it run on eks-jumpserver-01
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Create Image and push
+        run: |
+          docker build -t kpeiworldapp:3.0 .
+          aws ecr get-login-password --region ap-southeast-1 | docker login --username AWS --password-stdin 210027440889.dkr.ecr.ap-southeast-1.amazonaws.com
+          docker tag localhost/kpeiworldapp:3.0 210027440889.dkr.ecr.ap-southeast-1.amazonaws.com/localhost/kpeiworldapp:3.0
+          docker push 210027440889.dkr.ecr.ap-southeast-1.amazonaws.com/localhost/kpeiworldapp:3.0
